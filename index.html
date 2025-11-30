@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Syed Ibrahim — Biography & Books</title>
+
+  <!-- Bootstrap CSS (v5) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Simple Islamic look: geometric pattern background and green/gold accents -->
+  <style>
+    :root{
+      --accent:#0f6b4b;   /* deep green */
+      --accent-2:#c79a2b; /* warm gold */
+      --muted:#f7faf6;
+      --card-bg: rgba(255,255,255,0.92);
+    }
+    body{
+      background: linear-gradient(180deg,#f3f7f2 0%, #eef5ef 100%);
+      font-family: "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+      color: #1b2b24;
+      padding-bottom:50px;
+    }
+
+    /* Top geometric header inspired by Islamic geometry */
+    .header-pattern {
+      background: radial-gradient(circle at 10% 10%, rgba(15,107,75,0.06), transparent 10%),
+                  radial-gradient(circle at 90% 90%, rgba(199,154,43,0.04), transparent 10%);
+      border-bottom: 4px solid var(--accent-2);
+      padding: 32px 0;
+      margin-bottom: 18px;
+    }
+
+    .name-title { font-size:1.9rem; font-weight:700; letter-spacing:0.4px; color:var(--accent); }
+    .sub-title { color:var(--accent-2); font-weight:600; }
+
+    .photo {
+      width:220px; height:220px; object-fit:cover;
+      border-radius: 18px; border:6px solid rgba(15,107,75,0.06);
+      box-shadow: 0 6px 24px rgba(11,24,20,0.08);
+    }
+
+    .book-card { background:var(--card-bg); border-radius:12px; box-shadow:0 6px 18px rgba(11,24,20,0.05); padding:16px; }
+    .books-card { background:var(--card-bg); border-radius:12px; box-shadow:0 6px 18px rgba(11,24,20,0.05); padding:16px 0px 16px 0px; }
+    .book-thumb { height:325px; border-radius:6px; object-fit:cover; width:100%; 
+        background-position: center;
+        background-size: contain;
+        background-repeat: no-repeat;
+        cursor: pointer;
+    }
+    .book1 { background-image: url("history book.png");}
+    .book2 { background-image: url("hajj title.png");}
+    .book3 { background-image: url("Prophet of islam.png");}
+
+    /* Flipbook area */
+    #viewer { background: white; border-radius:12px; padding:12px; box-shadow: 0 10px 30px rgba(11,24,20,0.06); min-height:360px; }
+    #page-canvas-left, #page-canvas-right { width:100%; height:auto; display: block; }
+
+    /* small screens: single page */
+    @media (max-width:767px){
+      .photo { width:140px; height:140px; }
+      .name-title { font-size:1.4rem; }
+    }
+
+    /* Footer Islamic motif */
+    .footer {
+      margin-top:28px; padding:18px; text-align:center;
+      color:#265b46; opacity:0.88;
+    }
+
+    /* --- Flip Animation (Option A: soft 3D) --- */
+    .page-flip {
+      position: relative;
+      overflow: hidden;
+      perspective: 1400px;
+    }
+
+    .page-flip canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      transition: transform 0.62s cubic-bezier(.2,.8,.2,1), box-shadow 0.62s cubic-bezier(.2,.8,.2,1);
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+      will-change: transform;
+    }
+
+    /* separate origins for left/right to make the rotation feel natural */
+    #flip-left canvas { transform-origin: right center; }
+    #flip-right canvas { transform-origin: left center; }
+
+    /* flip-next: when turning forward (Next) */
+    .page-flip.flip-next canvas {
+      transform: rotateY(-92deg);
+      box-shadow: -18px 0 46px rgba(0,0,0,0.28);
+    }
+
+    /* flip-prev: when turning backward (Prev) */
+    .page-flip.flip-prev canvas {
+      transform: rotateY(92deg);
+      box-shadow: 18px 0 46px rgba(0,0,0,0.28);
+    }
+
+    /* subtle inner shadow on the viewer to emphasize depth */
+    #viewer::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: 12px;
+      box-shadow: inset 0 20px 40px rgba(0,0,0,0.02);
+    }
+
+    /* When narrow (single canvas visible), hide the left container but still allow flip CSS to apply to right canvas */
+    @media (max-width:767px) {
+      #flip-left { display: none !important; }
+      #flip-right { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <header class="container header-pattern">
+    <div class="row align-items-center">
+      <div class="col-md-3 text-center">
+        <img id="author-photo" src="syed_ibrahim_photo.png" alt="Syed Ibrahim" class="photo" />
+      </div>
+      <div class="col-md-6">
+        <div class="name-title">Syed Ibrahim</div>
+        <div class="sub-title">Author — Scholar — Family Historian</div>
+        <p class="mt-3">A modest site presenting biography and writings of Syed Ibrahim with a focus on Islamic heritage and family history. Explore books in the flipbook viewer below.</p>
+      </div>
+      <div class="col-md-3 text-md-end text-center mt-3 mt-md-0">
+        <a class="btn btn-outline-success btn-sm mb-1" href="#books">Books</a>
+        <a class="btn btn-outline-secondary btn-sm mb-1" href="#about">About</a>
+        <a class="btn btn-outline-dark btn-sm mb-1" href="#contact">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- About / Biography -->
+    <section id="about" class="mb-4">
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="book-card">
+            <h4>Biography</h4>
+            <!-- Placeholder summary — replace after OCR or paste text -->
+            <p id="bio-text">
+              <!-- NOTE: automated extraction of the uploaded 36-page biography PDF returned no selectable text in this environment.
+              If you want, upload the biography text here or request OCR. For now this is a short placeholder that you can replace. -->
+              Syed Ibrahim is a scholar and historian with a deep interest in Islamic family history, teaching, and the preservation of traditional manuscripts. He has compiled and written works focusing on genealogy, communal memory, and cultural heritage, combining careful research with a love for classical Islamic learning.
+            </p>
+            <p class="small text-muted">You can use the "Load Book" area below to open the full Family History PDF inside the flipbook without leaving this page.</p>
+          </div>
+        </div>
+
+        <!-- Quick contact / social -->
+        <div class="col-lg-4">
+          <div class="book-card text-center">
+            <h6>Contact & Social</h6>
+            <p class="mb-1">Email: <a href="mailto:info@example.com">info@example.com</a></p>
+            <p class="mb-1">Instagram / Facebook / Twitter — icons here</p>
+            <div class="mt-3">
+              <a class="btn btn-success btn-sm me-1" href="#">Follow</a>
+              <a class="btn btn-outline-secondary btn-sm" href="#contact">Contact</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Books (flipbook) -->
+    <section id="books" class="mb-5">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4>Books</h4>
+        <div>
+          <!-- file input to allow loading any PDF as a flipbook -->
+          <label class="btn btn-outline-primary btn-sm mb-0">
+            <input id="file-input" type="file" accept="application/pdf" style="display:none"> Open a PDF
+          </label>
+          <button id="load-sample" class="btn btn-outline-success btn-sm">Open Family History PDF (sample)</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <!-- left column: book list -->
+        <div class="col-lg-4 mb-3">
+          <div class="books-card">
+            <!-- <h6 class="mb-2">Available</h6>
+            <div class="mb-2">
+              <strong>Family History</strong><br>
+              <small>36 pages</small>
+              <div class="mt-2">
+                <button class="btn btn-sm btn-success w-100" onclick="loadPDF('Syed Ibrahim FAMILY HISTORY Design PDF final file.pdf')">Open</button>
+              </div>
+            </div> -->
+
+            <!-- <hr> -->
+            <!-- <p class="small text-muted">You may upload additional books (PDF) using the Open a PDF button above. The flipbook will render them immediately in the viewer.</p> -->
+             <div class="book-thumb book1"></div>
+             
+          </div>
+        </div>
+		
+		<div class="col-lg-4 mb-3">
+          <div class="books-card">
+            <!-- <h6 class="mb-2">Available</h6>
+            <div class="mb-2">
+              <strong>Hajj umra</strong><br>
+              <small>161 pages</small>
+              <div class="mt-2">
+                <button class="btn btn-sm btn-success w-100" onclick="loadPDF('Hujj book 2024.pdf')">Open</button>
+              </div>
+            </div> -->
+
+            <!-- <hr> -->
+            <!-- <p class="small text-muted">You may upload additional books (PDF) using the Open a PDF button above. The flipbook will render them immediately in the viewer.</p> -->
+             <div class="book-thumb book2" onclick="loadPDF('Hujj book 2024.pdf')"></div>
+          </div>
+        </div>
+		
+		<div class="col-lg-4 mb-3">
+          <div class="books-card">
+            <!-- <h6 class="mb-2">Available</h6>
+            <div class="mb-2">
+              <strong>Prophet of islam</strong><br>
+              <small>36 pages • Sample book</small>
+              <div class="mt-2">
+                <button class="btn btn-sm btn-success w-100" onclick="loadPDF('Syed Ibrahim FAMILY HISTORY Design PDF final file.pdf')">Open</button>
+              </div>
+            </div> -->
+
+            <!-- <hr> -->
+            <!-- <p class="small text-muted">You may upload additional books (PDF) using the Open a PDF button above. The flipbook will render them immediately in the viewer.</p> -->
+             <div class="book-thumb book3" onclick="loadPDF('Syed Ibrahim FAMILY HISTORY Design PDF final file.pdf')"></div>
+          </div>
+        </div>
+	</div>
+	
+	<div class="row">
+        <!-- right column: viewer -->
+        <div class="col-lg-12">
+          <div id="viewer" class="">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div>
+                <strong id="book-title">No book loaded</strong>
+                <div class="small text-muted" id="book-pages"></div>
+              </div>
+              <div class="btn-group" role="group">
+                <button id="prev-page" class="btn btn-outline-secondary btn-sm" disabled>&larr; Prev</button>
+                <button id="next-page" class="btn btn-outline-secondary btn-sm" disabled>Next &rarr;</button>
+              </div>
+            </div>
+
+            <!-- Two-page spread layout (canvases wrapped in page-flip containers) -->
+            <div class="row">
+              <div class="col-md-6 mb-2 page-flip" id="flip-left">
+                <canvas id="page-canvas-left" style="border-radius:6px; width:100%;"></canvas>
+              </div>
+              <div class="col-md-6 mb-2 page-flip" id="flip-right">
+                <canvas id="page-canvas-right" style="border-radius:6px; width:100%;"></canvas>
+              </div>
+            </div>
+
+            <div class="mt-2 small text-muted">
+              Tip: On narrow screens the viewer shows a single page (right canvas). Use Prev / Next to flip pages.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer id="contact" class="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-8 text-md-start text-center">
+            <strong>Syed Ibrahim — Family History</strong><br>
+            <small>Site designed with an Islamic aesthetic — simple, readable, and respectful.</small>
+          </div>
+          <div class="col-md-4 text-md-end text-center">
+            <small>&copy; <span id="year"></span> Syed Ibrahim</small>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+
+<script>
+  document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+
+<!-- PDF.js (jsDelivr fast CDN — version 2.16.105) -->
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@2.16.105/build/pdf.min.js"></script>
+<script>
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdn.jsdelivr.net/npm/pdfjs-dist@2.16.105/build/pdf.worker.min.js";
+</script>
+
+<script>
+// MAIN FLIPBOOK LOGIC
+let pdfDoc = null;
+let currentPage = 1;
+let totalPages = 0;
+
+const canvasLeft = document.getElementById('page-canvas-left');
+const canvasRight = document.getElementById('page-canvas-right');
+const ctxLeft = canvasLeft.getContext('2d');
+const ctxRight = canvasRight.getContext('2d');
+
+const flipLeftContainer = document.getElementById('flip-left');
+const flipRightContainer = document.getElementById('flip-right');
+
+// Render single page
+async function renderPageToCanvas(pageNum, canvas, ctx, scale=1.25){
+  try{
+    const page = await pdfDoc.getPage(pageNum);
+    const viewport = page.getViewport({scale});
+    const containerWidth = canvas.parentElement.clientWidth;
+    const scaleAdjust = containerWidth / viewport.width;
+    const finalViewport = page.getViewport({scale: scale * Math.min(scaleAdjust, 1)});
+    canvas.width = finalViewport.width;
+    canvas.height = finalViewport.height;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    await page.render({canvasContext:ctx, viewport:finalViewport}).promise;
+  }catch(e){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+}
+
+// Render spread
+async function renderSpread(p){
+  if(!pdfDoc) return;
+
+  const narrow = window.innerWidth < 768;
+
+  if(narrow){
+    flipLeftContainer.style.display = "none";
+    flipRightContainer.style.display = "";
+    await renderPageToCanvas(p, canvasRight, ctxRight, 1.4);
+  }else{
+    flipLeftContainer.style.display = "";
+    flipRightContainer.style.display = "";
+    // Ensure we don't request a page beyond the document
+    await renderPageToCanvas(p, canvasLeft, ctxLeft, 1.1);
+    if (p+1 <= totalPages) {
+      await renderPageToCanvas(p+1, canvasRight, ctxRight, 1.1);
+    } else {
+      // Clear right canvas if there is no next page
+      ctxRight.clearRect(0,0,canvasRight.width,canvasRight.height);
+    }
+  }
+
+  document.getElementById("prev-page").disabled = p <= 1;
+  document.getElementById("next-page").disabled = p >= totalPages;
+  document.getElementById("book-pages").textContent = `Page ${p} of ${totalPages}`;
+}
+
+function clampPage(n){
+  return Math.max(1, Math.min(totalPages, n));
+}
+
+// Flip animation helper (Option A)
+function playFlip(direction) {
+  const left = flipLeftContainer;
+  const right = flipRightContainer;
+
+  // Remove any previous classes
+  left.classList.remove("flip-next", "flip-prev");
+  right.classList.remove("flip-next", "flip-prev");
+
+  // Force reflow so animation restarts
+  void left.offsetWidth;
+
+  if (direction === "next") {
+    left.classList.add("flip-next");
+    right.classList.add("flip-next");
+  } else {
+    left.classList.add("flip-prev");
+    right.classList.add("flip-prev");
+  }
+
+  // Remove animation classes after animation completes
+  setTimeout(() => {
+    left.classList.remove("flip-next", "flip-prev");
+    right.classList.remove("flip-next", "flip-prev");
+  }, 700);
+}
+
+// Navigation
+document.getElementById("prev-page").addEventListener("click", async()=>{
+  if(!pdfDoc) return;
+  const narrow = window.innerWidth < 768;
+  // play animation first
+  playFlip("prev");
+  // update page index
+  currentPage = clampPage(currentPage - (narrow ? 1 : 2));
+  // wait a fraction to allow animation to start, then render new pages
+  setTimeout(() => { renderSpread(currentPage); }, 320);
+});
+document.getElementById("next-page").addEventListener("click", async()=>{
+  if(!pdfDoc) return;
+  const narrow = window.innerWidth < 768;
+  playFlip("next");
+  currentPage = clampPage(currentPage + (narrow ? 1 : 2));
+  setTimeout(() => { renderSpread(currentPage); }, 320);
+});
+
+// Load PDF
+async function loadPDF(url, title="Book"){
+  try{
+    pdfDoc = await pdfjsLib.getDocument(url).promise;
+    totalPages = pdfDoc.numPages;
+    currentPage = 1;
+    document.getElementById("book-title").textContent = title;
+    await renderSpread(currentPage);
+  }catch(e){
+    alert("Failed to load PDF.");
+  }
+}
+window.loadPDF = loadPDF;
+
+// File upload
+document.getElementById("file-input").addEventListener("change", ev=>{
+  const file = ev.target.files[0];
+  if(!file) return;
+  const url = URL.createObjectURL(file);
+  loadPDF(url, file.name);
+});
+
+// Sample button
+document.addEventListener("DOMContentLoaded", () => {
+    // This function will run once the entire HTML document is loaded and parsed.
+    // We can then safely call the function to load the book immediately.
+    
+    // 1. Automatically load the PDF (if present in same folder / accessible)
+    loadPDF("Syed Ibrahim FAMILY HISTORY Design PDF final file.pdf", 
+            "Family History — Syed Ibrahim");
+
+    // 2. Re-attach the event listener for the physical button,
+    // in case the user wants to click it again after page load (or if the initial
+    // load fails for some reason, they can retry).
+    document.getElementById("load-sample").addEventListener("click", () => {
+        loadPDF("Syed Ibrahim FAMILY HISTORY Design PDF final file.pdf", 
+                "Family History — Syed Ibrahim");
+    });
+});
+</script>
+
+</body>
+</html>
